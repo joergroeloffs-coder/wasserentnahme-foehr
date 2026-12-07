@@ -12107,7 +12107,7 @@
    "properties": {
     "ref": "857",
     "name": "Aussiedlungshof 30",
-    "addr:city": "Süderende",
+    "addr:city": "Oldsum",
     "emergency": "fire_hydrant",
     "art": "Hydrant",
     "fire_hydrant:diameter": "DN 80",
