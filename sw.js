@@ -1,6 +1,6 @@
 "use strict";
 importScripts("./config.js");
-const SHELL_CACHE = "shell-v40-hydrant857";
+const SHELL_CACHE = "shell-v41-notfallpunkte";
 const TILE_CACHE = "osm-kacheln-v1";
 const SHELL_FILES = [
   "./",

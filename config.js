@@ -27,7 +27,7 @@ self.APP_CONFIG = {
   // je Nutzer klein zu halten. NIE mehrfach hintereinander von derselben Stelle
   // aus testen (Entwicklung/Debugging) - nur simuliert testen, echte Downloads
   // nur einmalig je echtem Gerät.
-  vorladeBbox: { west: 8.40, south: 54.64, east: 8.63, north: 54.77 },
+  vorladeBbox: { west: 8.38, south: 54.64, east: 8.63, north: 54.77 },
 
   // Basis für alle localStorage-Schlüssel dieser Version (muss sich von allen
   // anderen Gemeinden UND von den anderen Apps derselben Gemeinde unterscheiden,
