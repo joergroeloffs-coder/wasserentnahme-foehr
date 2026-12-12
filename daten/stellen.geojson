@@ -16313,25 +16313,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     8.5942423,
-     54.6382215
-    ]
-   },
-   "properties": {
-    "ref": "OSM-AED-01",
-    "name": "",
-    "addr:city": "Defibrillatoren",
-    "emergency": "defibrillator",
-    "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
-    "survey:date": ""
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      8.4717102,
      54.6836584
     ]
@@ -16339,10 +16320,10 @@
    "properties": {
     "ref": "OSM-AED-02",
     "name": "Vorraum Toiletten",
-    "addr:city": "Defibrillatoren",
+    "addr:city": "Goting",
     "emergency": "defibrillator",
     "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
+    "description": "Quelle: OpenStreetMap/OpenAEDMap (ODbL), nicht vor Ort bestätigt, Ortschaft nach nächstem Ort zugeordnet.",
     "survey:date": ""
    }
   },
@@ -16358,10 +16339,10 @@
    "properties": {
     "ref": "OSM-AED-03",
     "name": "An der Touristeninformation draußen",
-    "addr:city": "Defibrillatoren",
+    "addr:city": "Nieblum",
     "emergency": "defibrillator",
     "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
+    "description": "Quelle: OpenStreetMap/OpenAEDMap (ODbL), nicht vor Ort bestätigt, Ortschaft nach nächstem Ort zugeordnet.",
     "survey:date": ""
    }
   },
@@ -16377,10 +16358,10 @@
    "properties": {
     "ref": "OSM-AED-04",
     "name": "",
-    "addr:city": "Defibrillatoren",
+    "addr:city": "Utersum",
     "emergency": "defibrillator",
     "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
+    "description": "Quelle: OpenStreetMap/OpenAEDMap (ODbL), nicht vor Ort bestätigt, Ortschaft nach nächstem Ort zugeordnet.",
     "survey:date": ""
    }
   },
@@ -16396,10 +16377,10 @@
    "properties": {
     "ref": "OSM-AED-05",
     "name": "",
-    "addr:city": "Defibrillatoren",
+    "addr:city": "Oldsum",
     "emergency": "defibrillator",
     "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
+    "description": "Quelle: OpenStreetMap/OpenAEDMap (ODbL), nicht vor Ort bestätigt, Ortschaft nach nächstem Ort zugeordnet.",
     "survey:date": ""
    }
   },
@@ -16415,10 +16396,10 @@
    "properties": {
     "ref": "OSM-AED-06",
     "name": "Schulverwaltung",
-    "addr:city": "Defibrillatoren",
+    "addr:city": "Wrixum",
     "emergency": "defibrillator",
     "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
+    "description": "Quelle: OpenStreetMap/OpenAEDMap (ODbL), nicht vor Ort bestätigt, Ortschaft nach nächstem Ort zugeordnet.",
     "survey:date": ""
    }
   },
@@ -16434,10 +16415,10 @@
    "properties": {
     "ref": "OSM-AED-07",
     "name": "",
-    "addr:city": "Defibrillatoren",
+    "addr:city": "Wrixum",
     "emergency": "defibrillator",
     "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
+    "description": "Quelle: OpenStreetMap/OpenAEDMap (ODbL), nicht vor Ort bestätigt, Ortschaft nach nächstem Ort zugeordnet.",
     "survey:date": ""
    }
   },
@@ -16453,10 +16434,10 @@
    "properties": {
     "ref": "OSM-AED-08",
     "name": "Weißer Kasten an zentrale Säule, hinter zweiter Glastür",
-    "addr:city": "Defibrillatoren",
+    "addr:city": "Wyk auf Föhr",
     "emergency": "defibrillator",
     "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
+    "description": "Quelle: OpenStreetMap/OpenAEDMap (ODbL), nicht vor Ort bestätigt, Ortschaft nach nächstem Ort zugeordnet.",
     "survey:date": ""
    }
   },
@@ -16472,10 +16453,10 @@
    "properties": {
     "ref": "OSM-AED-09",
     "name": "Links neben dem Toiletteneingang",
-    "addr:city": "Defibrillatoren",
+    "addr:city": "Alkersum",
     "emergency": "defibrillator",
     "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
+    "description": "Quelle: OpenStreetMap/OpenAEDMap (ODbL), nicht vor Ort bestätigt, Ortschaft nach nächstem Ort zugeordnet.",
     "survey:date": ""
    }
   },
@@ -16491,10 +16472,10 @@
    "properties": {
     "ref": "OSM-AED-10",
     "name": "Außenwand rechts neben Feuerwehrtor",
-    "addr:city": "Defibrillatoren",
+    "addr:city": "Borgsum",
     "emergency": "defibrillator",
     "art": "Defibrillator",
-    "description": "Quelle: OpenStreetMap/OpenAEDMap, nicht vor Ort bestätigt, Ortschaft noch einzutragen",
+    "description": "Quelle: OpenStreetMap/OpenAEDMap (ODbL), nicht vor Ort bestätigt, Ortschaft nach nächstem Ort zugeordnet.",
     "survey:date": ""
    }
   },
