@@ -17122,7 +17122,7 @@
     "type": "Point",
     "coordinates": [
      8.408889,
-     54.731111
+     54.714444
     ]
    },
    "properties": {
@@ -17131,7 +17131,7 @@
     "addr:city": "Notfallpunkte",
     "emergency": "notfallpunkt",
     "art": "RTH-Landeplatz",
-    "description": "Quelle: Liste Notfallpunkte Deich/Wald/RTH-Außenlandeplätze (vom Foto abgetippt, Koordinaten aus Grad/Minuten/Sekunden umgerechnet).",
+    "description": "Quelle: Liste Notfallpunkte Deich/Wald/RTH-Außenlandeplätze (vom Foto abgetippt, Koordinaten aus Grad/Minuten/Sekunden umgerechnet). Breite korrigiert auf 54°42'52'' (Tabelle/Foto: 54°43'52'', vermutlich Zahlendreher).",
     "survey:date": ""
    }
   },
