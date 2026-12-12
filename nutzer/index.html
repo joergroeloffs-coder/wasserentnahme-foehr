@@ -359,6 +359,35 @@
     text-align:center;line-height:1.15;
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* Arten-Auswahl mit Farbmarke (ersetzt das Telefon-Dropdown, die Select-Elemente bleiben versteckt erhalten) */
+  .fw{position:relative;min-width:0}
+  .fw .fw-btn{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:44px;
+    padding:8px 10px 8px 10px;border-radius:6px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);font-size:14px;text-align:left;cursor:pointer;
+  }
+  .fw .fw-btn.fw-farbig{border-left-width:6px;padding-left:6px}
+  .fw-btn .fw-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fw-btn .fw-pfeil{flex:none;opacity:.7;font-size:12px}
+  .fw-liste{
+    position:fixed;z-index:3000;overflow-y:auto;overscroll-behavior:contain;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);
+  }
+  .fw-liste[hidden]{display:none}
+  .fw-liste .fw-opt{
+    display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px;margin:0;
+    border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);
+    font-size:15px;text-align:left;cursor:pointer;
+  }
+  .fw-liste .fw-opt:last-child{border-bottom:0}
+  .fw-liste .fw-opt[aria-selected="true"]{font-weight:700;background:rgba(127,127,127,.16)}
+  .fw-punkt{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+  .fw-punkt.leer{background:none;box-shadow:inset 0 0 0 1.5px var(--dim,#93a3b3)}
+  .filter-zeile .fw{flex:1 1 0}
+  .filter-zeile .fw-btn{font-size:13px;padding:8px 8px}
+  .karte-leiste .fw{width:auto}
+  @media (max-width:700px){.karte-leiste-inner .fw{width:100%}}
 </style>
 </head>
 <body>
@@ -1400,6 +1429,73 @@ function initKarte(){
   zeichneKarte();
 }
 
+/* ---------- Arten-Auswahl: eigene Liste mit Farbmarke je Art ---------- */
+function farbAuswahl(sel){
+  if(!sel || sel.dataset.farbwahl) return;
+  sel.dataset.farbwahl = "1";
+  const wrap = document.createElement("div"); wrap.className = "fw";
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "fw-btn";
+  btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-label", sel.getAttribute("aria-label") || "Art");
+  const liste = document.createElement("div"); liste.className = "fw-liste"; liste.setAttribute("role", "listbox"); liste.hidden = true;
+  wrap.appendChild(btn); document.body.appendChild(liste);
+  sel.style.display = "none"; sel.after(wrap);
+
+  function sync(){
+    const opt = sel.options[sel.selectedIndex] || sel.options[0];
+    const text = document.createElement("span"); text.className = "fw-text"; text.textContent = opt ? opt.textContent : "";
+    const pfeil = document.createElement("span"); pfeil.className = "fw-pfeil"; pfeil.textContent = "\u25BE"; pfeil.setAttribute("aria-hidden", "true");
+    btn.replaceChildren(text, pfeil);
+    btn.classList.toggle("fw-farbig", Boolean(sel.value));
+    btn.style.borderLeftColor = sel.value ? typFarbe(sel.value) : "";
+  }
+  function baue(){
+    liste.replaceChildren();
+    [...sel.options].forEach(o => {
+      const z = document.createElement("button"); z.type = "button"; z.className = "fw-opt"; z.setAttribute("role", "option");
+      z.setAttribute("aria-selected", String(o.value === sel.value));
+      const punkt = document.createElement("span"); punkt.className = "fw-punkt";
+      if(o.value) punkt.style.background = typFarbe(o.value); else punkt.classList.add("leer");
+      const t = document.createElement("span"); t.textContent = o.textContent;
+      z.append(punkt, t);
+      z.addEventListener("click", () => {
+        schliessen();
+        if(sel.value !== o.value){ sel.value = o.value; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+      });
+      liste.appendChild(z);
+    });
+  }
+  function offen(){ return !liste.hidden; }
+  function schliessen(){ liste.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+  function oeffnen(){
+    baue();
+    const r = btn.getBoundingClientRect();
+    const breite = Math.min(Math.max(r.width, 240), window.innerWidth - 16);
+    liste.style.width = breite + "px";
+    liste.style.left = Math.max(8, Math.min(r.left, window.innerWidth - breite - 8)) + "px";
+    liste.style.top = (r.bottom + 4) + "px";
+    liste.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 16) + "px";
+    liste.hidden = false; btn.setAttribute("aria-expanded", "true");
+    const gew = liste.querySelector('[aria-selected="true"]');
+    if(gew) gew.scrollIntoView({ block: "nearest" });
+  }
+  btn.addEventListener("click", () => { offen() ? schliessen() : oeffnen(); });
+  document.addEventListener("pointerdown", e => { if(offen() && !liste.contains(e.target) && !btn.contains(e.target)) schliessen(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && offen()){ schliessen(); btn.focus(); } });
+  window.addEventListener("resize", schliessen);
+
+  // Aenderungen von aussen (Optionen neu gesetzt, Wert per Code gesetzt) in der Anzeige nachziehen.
+  new MutationObserver(() => { sync(); if(offen()) baue(); }).observe(sel, { childList: true });
+  sel.addEventListener("change", sync);
+  const wertEigenschaft = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  Object.defineProperty(sel, "value", {
+    configurable: true,
+    get(){ return wertEigenschaft.get.call(sel); },
+    set(v){ wertEigenschaft.set.call(sel, v); sync(); }
+  });
+  sync();
+}
+
 function typFarbe(typ){
   const t = (typ || "").toLowerCase();
   if(t.includes("klären") || t.includes("klaeren") || t.includes("prüfen")) return "#ffb300";
@@ -1756,6 +1852,9 @@ window.addEventListener("popstate", (ereignis) => {
     if(banner) banner.style.display = "flex";
   }
 })();
+
+farbAuswahl(document.getElementById("f-typ-filter"));
+farbAuswahl(document.getElementById("karte-typ-filter"));
 </script>
 </body>
 </html>

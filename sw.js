@@ -1,6 +1,6 @@
 "use strict";
 importScripts("./config.js");
-const SHELL_CACHE = "shell-v43-defis";
+const SHELL_CACHE = "shell-v44-artenliste";
 const TILE_CACHE = "osm-kacheln-v1";
 const SHELL_FILES = [
   "./",
