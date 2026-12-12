@@ -1,6 +1,6 @@
 "use strict";
 importScripts("../config.js");
-const SHELL_CACHE = "nutzer-shell-v75-artenliste-ohne-leere";
+const SHELL_CACHE = "nutzer-shell-v76-zurueck-rueckfrage";
 const TILE_CACHE = "osm-kacheln-v1";
 const SHELL_FILES = [
   "./",

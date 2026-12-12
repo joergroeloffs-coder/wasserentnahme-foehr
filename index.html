@@ -1852,21 +1852,53 @@ aktualisiereOrtschaftsListen(); zeichneListe(); zeichneDaten();
 
 /* ---------- Handy-Zurück-Taste: erst Overlays/Ansichten schließen, ---------- */
 /* ---------- erst auf dem Startbildschirm nachfragen, ob App schließen ---------- */
-function zurueckWacheSetzen(){
-  try { history.pushState({ appGuard: true }, ""); } catch(e){}
+let wacheNr = 0;           // Zaehler der von der App gesetzten Verlaufsschritte
+let appWirdVerlassen = false;
+function wacheOben(){ return !!(history.state && history.state.appGuard); }
+// Hat die Seite schon eine echte Bedienung erlebt? Chrome ueberspringt sonst die
+// per Skript angelegten Verlaufsschritte beim Zurueck-Druck, und die App schliesst ohne Rueckfrage.
+function bedienungHatStattgefunden(){
+  try { return navigator.userActivation ? navigator.userActivation.hasBeenActive : true; } catch(e){ return true; }
+}
+function zurueckWacheSetzen(erzwingen){
+  // Nur setzen, wenn oben nicht schon ein eigener Schritt liegt (verhindert, dass sich Schritte stapeln).
+  if(!erzwingen && wacheOben()) return;
+  try { history.pushState({ appGuard: true, nr: ++wacheNr, echt: bedienungHatStattgefunden() }, ""); } catch(e){}
 }
 // Zweimal setzen: manche Android/Chrome-Versionen erkennen bei installierten
 // PWAs einen einzelnen per JS gesetzten Verlaufsschritt bei der System-
 // Zurück-Geste nicht zuverlässig und schließen die App sonst direkt.
-zurueckWacheSetzen();
-zurueckWacheSetzen();
-// Nach Rückkehr aus dem Hintergrund (App-Wechsel) erneut absichern.
+zurueckWacheSetzen(true);
+zurueckWacheSetzen(true);
+// Bei Touch zaehlt die Bedienung erst beim Loslassen (nicht beim Aufsetzen). Deshalb bei jeder
+// Bedienung sicherstellen, dass oben ein "echter" Schritt liegt, den Chrome nicht ueberspringt.
+function echteWacheSichern(){
+  const z = history.state;
+  if(!z || !z.appGuard || !z.echt) zurueckWacheSetzen(true);
+}
+window.addEventListener("pointerup", echteWacheSichern, { passive: true });
+window.addEventListener("click", echteWacheSichern, { passive: true });
+// Nach Rückkehr aus dem Hintergrund (App-Wechsel) erneut absichern, ohne Schritte zu stapeln.
 window.addEventListener("pageshow", (e) => { if(e.persisted) zurueckWacheSetzen(); });
 document.addEventListener("visibilitychange", () => {
   if(document.visibilityState === "visible") zurueckWacheSetzen();
 });
 
+// Verlaesst die App nach der Rueckfrage: so lange einen Schritt zurueck, bis die App zu ist.
+// (Die App legt mehrere eigene Verlaufsschritte an; ein einzelner Zurueck-Schritt reicht daher nicht.)
+function appVerlassen(){
+  appWirdVerlassen = true;
+  try { window.close(); } catch(e){}
+  let n = 0;
+  (function schritt(){
+    if(document.visibilityState !== "visible" || n++ > 40) return;
+    try { history.back(); } catch(e){ return; }
+    setTimeout(schritt, 150);
+  })();
+}
+
 window.addEventListener("popstate", () => {
+  if(appWirdVerlassen) return;
   if(artenListeSchliessen()){ zurueckWacheSetzen(); return; }
   if(document.getElementById("peil").classList.contains("on")){
     document.getElementById("zurueck").click();
@@ -1886,9 +1918,9 @@ window.addEventListener("popstate", () => {
     return;
   }
   if(confirm("App wirklich schließen?")){
-    // Nichts tun: der nächste Zurück-Druck verlässt die App wie gewohnt.
+    appVerlassen();
   } else {
-    zurueckWacheSetzen();
+    zurueckWacheSetzen(true);
   }
 });
 
