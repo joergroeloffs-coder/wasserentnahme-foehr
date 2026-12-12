@@ -1430,6 +1430,12 @@ function initKarte(){
 }
 
 /* ---------- Arten-Auswahl: eigene Liste mit Farbmarke je Art ---------- */
+const fwOffene = new Set();   // gerade geoeffnete Artenlisten (fuer die Zurueck-Taste)
+function artenListeSchliessen(){
+  if(!fwOffene.size) return false;
+  [...fwOffene].forEach(zu => zu());
+  return true;
+}
 function farbAuswahl(sel){
   if(!sel || sel.dataset.farbwahl) return;
   sel.dataset.farbwahl = "1";
@@ -1466,7 +1472,7 @@ function farbAuswahl(sel){
     });
   }
   function offen(){ return !liste.hidden; }
-  function schliessen(){ liste.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+  function schliessen(){ liste.hidden = true; btn.setAttribute("aria-expanded", "false"); fwOffene.delete(schliessen); }
   function oeffnen(){
     baue();
     const r = btn.getBoundingClientRect();
@@ -1475,7 +1481,7 @@ function farbAuswahl(sel){
     liste.style.left = Math.max(8, Math.min(r.left, window.innerWidth - breite - 8)) + "px";
     liste.style.top = (r.bottom + 4) + "px";
     liste.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 16) + "px";
-    liste.hidden = false; btn.setAttribute("aria-expanded", "true");
+    liste.hidden = false; btn.setAttribute("aria-expanded", "true"); fwOffene.add(schliessen);
     const gew = liste.querySelector('[aria-selected="true"]');
     if(gew) gew.scrollIntoView({ block: "nearest" });
   }
@@ -1771,6 +1777,7 @@ function appVerlassen(landeNr){
 
 window.addEventListener("popstate", (ereignis) => {
   if(appWirdVerlassen) return;
+  if(artenListeSchliessen()){ zurueckWacheSetzen(); return; }
   if(document.getElementById("peil").classList.contains("on")){
     document.getElementById("zurueck").click();
     zurueckWacheSetzen();
