@@ -580,7 +580,8 @@ function ortschaften(){
 const TYP_GRUNDLISTE = ["Unterflurhydrant","Überflurhydrant","Saugstelle","Löschwasserbrunnen","Zisterne","Defibrillator","Notfallpunkt Deich","Notfallpunkt Wald","RTH-Landeplatz"];
 function typen(){
   const benutzt = stellen.map(s => (s.typ || "").trim()).filter(Boolean);
-  return [...new Set([...TYP_GRUNDLISTE, ...benutzt])].sort((a,b) => a.localeCompare(b, "de"));
+  // Nur Arten, die tatsaechlich vorkommen (keine leeren Eintraege mit 0 Stellen).
+  return [...new Set(benutzt)].sort((a,b) => a.localeCompare(b, "de"));
 }
 
 function aktualisiereFilterListen(){
