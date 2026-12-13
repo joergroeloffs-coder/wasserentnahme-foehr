@@ -170,6 +170,11 @@
   .btn.gruen{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
   .btn.gelb{background:var(--warn);border-color:var(--warn);color:#171203;font-weight:600}
   .btn.rot{background:var(--signal);border-color:var(--signal);color:#fff;font-weight:600}
+  .mitteilung{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
+  .mitteilung.on{display:flex}
+  .mitteilung-box{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;width:100%;max-width:420px;max-height:80vh;overflow:auto;padding:20px}
+  .mitteilung-box h3{margin:0 0 10px;font-size:18px}
+  .mitteilung-box p{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
   .row{display:flex;gap:10px}
   .row>*{flex:1}
 
@@ -415,6 +420,13 @@
 
 <main>
   <!-- Detailansicht: Punktdaten anzeigen, dann Ja/Nein zur Navigation -->
+<div class="mitteilung" id="mitteilung" role="dialog" aria-modal="true" aria-labelledby="mitteilung-titel">
+  <div class="mitteilung-box">
+    <h3 id="mitteilung-titel">Hinweis</h3>
+    <p id="mitteilung-text"></p>
+    <button class="btn primary" id="mitteilung-ok">OK</button>
+  </div>
+</div>
   <div class="detail-overlay" id="detailOverlay">
     <div class="detail-karte">
       <div id="detailMap"></div>
@@ -1797,6 +1809,7 @@ function appVerlassen(){
 window.addEventListener("popstate", (ereignis) => {
   if(appWirdVerlassen) return;
   if(artenListeSchliessen()){ wacheErneuern(); return; }
+  if(mitteilungSchliessen()){ wacheErneuern(); return; }
   if(document.getElementById("peil").classList.contains("on")){
     document.getElementById("zurueck").click();
     wacheErneuern();
@@ -1877,6 +1890,43 @@ window.addEventListener("popstate", (ereignis) => {
     if(banner) banner.style.display = "flex";
   }
 })();
+
+/* ---------- Mitteilung vom Betreiber (daten/mitteilung.json) ---------- */
+const MITTEILUNG_GELESEN_KEY = APP_CONFIG.speicherPraefix + ".nutzer.mitteilung-gelesen";
+let mitteilungId = null;
+function mitteilungSchliessen(){
+  const el = document.getElementById("mitteilung");
+  if(!el.classList.contains("on")) return false;
+  el.classList.remove("on");
+  try { localStorage.setItem(MITTEILUNG_GELESEN_KEY, mitteilungId || ""); } catch(e){}
+  return true;
+}
+document.getElementById("mitteilung-ok").addEventListener("click", mitteilungSchliessen);
+async function mitteilungPruefen(){
+  try {
+    if(document.getElementById("mitteilung").classList.contains("on")) return;
+    const res = await fetch("../daten/mitteilung.json", { cache: "no-store" });
+    if(!res.ok) return;
+    const m = await res.json();
+    const text = typeof m.text === "string" ? m.text.trim() : "";
+    if(!text || !/^\d{4}-\d{2}-\d{2}$/.test(m.von || "") || !/^\d{4}-\d{2}-\d{2}$/.test(m.bis || "")) return;
+    const d = new Date();
+    const heute = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    if(heute < m.von || heute > m.bis) return;
+    const id = String(m.id || (m.von + "|" + text));
+    let gelesen = "";
+    try { gelesen = localStorage.getItem(MITTEILUNG_GELESEN_KEY) || ""; } catch(e){}
+    if(gelesen === id) return;
+    mitteilungId = id;
+    document.getElementById("mitteilung-text").textContent = text;
+    document.getElementById("mitteilung").classList.add("on");
+  } catch(e){}
+}
+// Erst anzeigen, wenn die Zugangspruefung bestanden ist (nicht auf der Sperrseite).
+function mitteilungFreigegeben(){ const z = window.LOESCHBAERT_ZUGANG; return !!(z && z.zugang); }
+document.addEventListener("loeschbaert-zugang-bereit", e => { if(e.detail && navigator.onLine) mitteilungPruefen(); });
+window.addEventListener("online", () => { if(mitteilungFreigegeben()) mitteilungPruefen(); });
+if(mitteilungFreigegeben() && navigator.onLine) mitteilungPruefen();
 
 farbAuswahl(document.getElementById("f-typ-filter"));
 farbAuswahl(document.getElementById("karte-typ-filter"));

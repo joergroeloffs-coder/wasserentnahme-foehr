@@ -570,6 +570,23 @@
       anderen bleiben unverändert. Keine Datei überschreibt eine andere.
     </div>
 
+    <h2>Nachricht an alle Nutzer</h2>
+    <label for="m-text">Text der Nachricht</label>
+    <textarea id="m-text" rows="4" maxlength="600" placeholder="z. B. Neue Notfallpunkte sind in der Karte. Bitte Daten aktualisieren."></textarea>
+    <div class="row">
+      <div><label for="m-von">Anzeigen ab</label><input id="m-von" type="date"></div>
+      <div><label for="m-tage">Dauer (Tage)</label><input id="m-tage" type="number" min="1" max="365" value="7" inputmode="numeric"></div>
+    </div>
+    <div class="zeile"><span>Sichtbar bis einschließlich</span><span id="m-bis">–</span></div>
+    <button class="btn" id="m-erzeugen">Mitteilungsdatei erstellen</button>
+    <button class="btn ghost" id="m-beenden" style="margin-top:8px">Mitteilung beenden (leere Datei)</button>
+    <div class="hinweis">
+      Die Nutzer sehen die Nachricht beim Öffnen der App einmal als Hinweisfenster mit OK, nur
+      innerhalb des eingestellten Zeitraums. Danach verschwindet sie von selbst. Die erstellte
+      Datei <b>mitteilung.json</b> an Claude schicken, damit sie zentral veröffentlicht wird.
+      Zum vorzeitigen Beenden die leere Datei erstellen und ebenso schicken.
+    </div>
+
     <h2>Automatischer Abgleich (Internet/WLAN)</h2>
     <label style="display:flex;align-items:center;gap:10px;margin:14px 0 5px;cursor:pointer">
       <input type="checkbox" id="auto-sync-toggle" style="width:22px;height:22px;min-height:0;flex:none">
@@ -2064,6 +2081,51 @@ if(APP_CONFIG.vorladeBbox){
     speicherInfoAktualisieren();
   });
 }
+
+/* ---------- Nachricht an alle Nutzer: Datei mitteilung.json erzeugen ---------- */
+(function mitteilungEinrichten(){
+  const KEY = APP_CONFIG.speicherPraefix + ".haupt.mitteilung-entwurf";
+  const elText = document.getElementById("m-text"), elVon = document.getElementById("m-von");
+  const elTage = document.getElementById("m-tage"), elBis = document.getElementById("m-bis");
+  function iso(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  function tage(){ const t = parseInt(elTage.value, 10); return t >= 1 && t <= 365 ? t : 0; }
+  function bisDatum(){
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(elVon.value);
+    if(!m || !tage()) return null;
+    return new Date(+m[1], +m[2]-1, +m[3] + tage() - 1);
+  }
+  function anzeigen(){
+    const b = bisDatum();
+    elBis.textContent = b ? b.toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit", year:"numeric" }) : "–";
+    try { localStorage.setItem(KEY, JSON.stringify({ text: elText.value, von: elVon.value, tage: elTage.value })); } catch(e){}
+  }
+  try {
+    const alt = JSON.parse(localStorage.getItem(KEY) || "null");
+    if(alt){ elText.value = alt.text || ""; elVon.value = alt.von || ""; if(alt.tage) elTage.value = alt.tage; }
+  } catch(e){}
+  if(!elVon.value) elVon.value = iso(new Date());
+  [elText, elVon, elTage].forEach(e => e.addEventListener("input", anzeigen));
+  anzeigen();
+  function speichern(inhalt){
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(inhalt, null, 1)], { type:"application/json" }));
+    a.download = "mitteilung.json";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  document.getElementById("m-erzeugen").addEventListener("click", () => {
+    const text = elText.value.trim(), b = bisDatum();
+    if(!text){ alert("Bitte zuerst den Text der Nachricht eingeben."); return; }
+    if(!b){ alert("Bitte Startdatum und Dauer (1 bis 365 Tage) prüfen."); return; }
+    if(b < new Date(new Date().setHours(0,0,0,0)) && !confirm("Der Zeitraum liegt schon in der Vergangenheit, die Nachricht würde nie angezeigt. Trotzdem erstellen?")) return;
+    speichern({ id: Date.now().toString(36), text: text, von: elVon.value, bis: iso(b) });
+    alert("Datei mitteilung.json erstellt. Jetzt an Claude schicken, damit sie zentral veröffentlicht wird.");
+  });
+  document.getElementById("m-beenden").addEventListener("click", () => {
+    if(!confirm("Leere Datei erstellen, die eine laufende Nachricht beendet?")) return;
+    speichern({ text: "" });
+    alert("Leere Datei mitteilung.json erstellt. An Claude schicken, damit die Nachricht verschwindet.");
+  });
+})();
 
 farbAuswahl(document.getElementById("f-typ-filter"));
 farbAuswahl(document.getElementById("karte-typ-filter"));
