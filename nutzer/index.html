@@ -953,6 +953,16 @@ function aktualisiereFilterListen(){
   if(typWerte.includes(aktuellerTypFilter)) typFilterEl.value = aktuellerTypFilter;
 }
 
+// Textsuche: Ein einzelner Buchstabe findet genau den Notfallpunkt/Landeplatz mit dieser Kennung
+// (statt fast aller Stellen, die den Buchstaben irgendwo im Text haben). Bei laengerer Eingabe
+// zaehlt der normale Treffer im Text; die Kennung (z. B. "za") findet ihren Punkt zusaetzlich.
+function istNotfallKennung(s){ const t = (s.typ || "").toLowerCase(); return t.includes("notfallpunkt") || t.includes("landeplatz"); }
+function sucheTrifft(s, q){
+  const kennung = istNotfallKennung(s) && String(s.nr || "").toLowerCase() === q;
+  if(/^[a-zäöü]$/.test(q)) return kennung;
+  return kennung || (s.nr+" "+s.ort+" "+(s.ortschaft||"")+" "+s.typ+" "+(s.bem||"")).toLowerCase().includes(q);
+}
+
 function zeichneListe(){
   if(document.getElementById("peil").classList.contains("on")) return;
   if(!document.getElementById("v-liste").classList.contains("on")) return;
@@ -960,7 +970,7 @@ function zeichneListe(){
   const ortschaftFilter = ortschaftFilterEl.value;
   const typFilter = typFilterEl.value;
   let d = stellen.slice();
-  if(q) d = d.filter(s => (s.nr+" "+s.ort+" "+(s.ortschaft||"")+" "+s.typ+" "+(s.bem||"")).toLowerCase().includes(q));
+  if(q) d = d.filter(s => sucheTrifft(s, q));
   if(ortschaftFilter) d = d.filter(s => ortschaftGruppe((s.ortschaft || "").trim()) === ortschaftFilter);
   if(typFilter) d = d.filter(s => s.typ === typFilter);
   if(pos) d.forEach(s => s._d = distanz(pos.latitude,pos.longitude,s.lat,s.lon));
@@ -1618,7 +1628,7 @@ function zeichneKarte(){
     if(typeof s.lat !== "number" || typeof s.lon !== "number") return;
     if(ortFilter && ortschaftGruppe((s.ortschaft || "").trim()) !== ortFilter) return;
     if(typFilter && (s.typ || "").trim() !== typFilter) return;
-    if(sucheFilter && !(s.nr+" "+s.ort+" "+(s.ortschaft||"")+" "+s.typ+" "+(s.bem||"")).toLowerCase().includes(sucheFilter)) return;
+    if(sucheFilter && !sucheTrifft(s, sucheFilter)) return;
     const m = L.marker([s.lat, s.lon], { icon: nrIcon(s, s.nr && s.nr === hervorgehobenerNr) });
     m.on("click", () => zeigeDetails(s));
     m.addTo(markerLayer);
