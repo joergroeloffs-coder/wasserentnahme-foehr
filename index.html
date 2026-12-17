@@ -22,6 +22,7 @@
     --ok:#3fb26a;
     --warn:#e8a020;
     --touch:56px;
+    --kopf-bg:#334459;
   }
   :root[data-theme="light"]{
     --bg:#f4f6f8;
@@ -32,10 +33,7 @@
     --dim:#5b6673;
     --ok:#227a45;
     --warn:#a8650a;
-  }
-  #theme-umschalten{
-    flex:none;width:40px;height:40px;border-radius:8px;background:var(--panel-2);
-    border:1px solid var(--line);color:var(--text);font-size:19px;cursor:pointer;
+    --kopf-bg:#d7dfe5;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
@@ -50,14 +48,25 @@
     width:100%;
   }
   header{
-    padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);
-    display:flex;align-items:center;gap:12px;flex:none;
+    padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:6px;flex:none;
   }
-  header>div:first-child{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
-  header h1{font-size:16px;font-weight:600;margin:0;letter-spacing:.2px}
+  /* Eine schmale Zeile: Name, darunter klein Nr. und Stand, rechts GPS und Knoepfe */
+  header>div:first-child{
+    min-width:0;flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto;column-gap:8px;align-items:center;
+  }
+  header h1{grid-row:1;grid-column:1;font-size:14px;line-height:1.15;font-weight:600;margin:0;letter-spacing:.2px}
+  #kachel-status{grid-row:1 / 3;grid-column:2;font-size:11px!important;white-space:nowrap;line-height:1.25;margin-top:0!important}
   #gps{margin-left:auto;flex:none;font-size:13px;color:var(--dim);text-align:right;line-height:1.2}
-  #gps b{display:block;font-size:15px;font-weight:600}
+  #gps b{display:block;font-size:13px;font-weight:600;white-space:nowrap}
+  #gpsdetail{display:none}
+  .angemeldet-als{grid-row:2;grid-column:1;font-size:10px;line-height:1.2;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .fix-ok b{color:var(--ok)} .fix-bad b{color:var(--warn)}
+  #theme-umschalten{
+    flex:none;width:32px;height:32px;border-radius:8px;background:var(--panel-2);padding:0;
+    border:1px solid var(--line);color:var(--text);font-size:17px;cursor:pointer;
+  }
 
   #install-banner{
     display:none;flex:none;background:var(--signal);color:#fff;
@@ -162,29 +171,30 @@
   .btn.gruen{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
   .btn.gelb{background:var(--warn);border-color:var(--warn);color:#171203;font-weight:600}
   .btn.rot{background:var(--signal);border-color:var(--signal);color:#fff;font-weight:600}
+  .mitteilung{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
+  .mitteilung.on{display:flex}
+  .mitteilung-box{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;width:100%;max-width:420px;max-height:80vh;overflow:auto;padding:20px}
+  .mitteilung-box h3{margin:0 0 10px;font-size:18px}
+  .mitteilung-box p{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
   .row{display:flex;gap:10px}
   .row>*{flex:1}
 
-  .defi-schnell{
-    width:100%;min-height:72px;margin-bottom:12px;padding:12px 15px;
-    display:flex;align-items:center;gap:13px;text-align:left;cursor:pointer;
-    border:1px solid #ff6b72;border-radius:9px;background:#c91f2c;color:#fff;
-    box-shadow:0 3px 12px #0005;
-  }
-  .defi-schnell:active{transform:translateY(1px)}
-  .defi-schnell:disabled{opacity:.7;cursor:wait}
-  .defi-schnell .defi-icon{
-    width:43px;height:43px;flex:none;display:grid;place-items:center;
-    border-radius:50%;background:#fff;color:#c91f2c;
-  }
-  .defi-schnell svg{width:29px;height:29px}
-  .defi-schnell strong{display:block;font-size:18px;line-height:1.2}
-  .defi-schnell small{display:block;margin-top:3px;font-size:13px;color:#ffe8e9}
-
   /* Liste */
-  .liste-kopf-fix{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:8px}
+  .liste-kopf-fix{
+    position:sticky;top:0;z-index:5;background:var(--kopf-bg);
+    padding:12px 14px 8px;margin:-12px -14px 0;border-bottom:2px solid var(--line);
+    box-shadow:0 6px 14px rgba(0,0,0,.18);
+  }
   #mehrfach-toggle[hidden],#mehrfach-leiste[hidden]{display:none}
-  #suche{margin-bottom:10px}
+  #suche{margin-bottom:8px;min-height:40px;padding:6px 12px;font-size:15px}
+  .filter-zeile{display:flex;gap:8px;align-items:center}
+  .filter-zeile select{flex:1 1 0;min-width:0;min-height:44px;padding:8px 24px 8px 8px;font-size:13px;text-overflow:ellipsis}
+  .filter-zeile select#f-ortschaft-filter{flex-grow:1.2}
+  .defi-kreis{
+    flex:0 0 48px;width:48px;height:48px;padding:0;border-radius:50%;
+    background:#e0398a;border:1px solid #e0398a;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
   .item{
     display:flex;align-items:center;gap:14px;width:100%;text-align:left;
     background:var(--panel);border:1px solid var(--line);border-radius:8px;
@@ -195,6 +205,8 @@
     margin-left:auto;background:none;border:1px solid var(--line);color:var(--dim);
     border-radius:6px;min-width:44px;min-height:44px;font-size:18px;cursor:pointer;flex:none;
   }
+  .item>span:nth-child(3){min-width:0;flex:1 1 auto}
+  @media (max-width:430px){.item{gap:10px;padding:12px 10px}.item .dist{min-width:66px;font-size:20px}.item-edit{min-width:36px;min-height:36px;font-size:16px}.item .tag{white-space:normal}}
   .item .meta{font-size:14px;color:var(--dim);margin-top:2px}
   .item-pruefdatum{margin-left:auto;flex:none;font-size:11px;color:var(--dim);text-align:right;padding-left:8px;white-space:nowrap;align-self:center}
   .item .name{font-size:17px}
@@ -222,7 +234,7 @@
   }
   .peil-overlay.sichtbar{opacity:1;pointer-events:auto}
   .peil-oben{
-    position:relative;pointer-events:auto;padding:64px 88px 18px 14px;
+    position:relative;pointer-events:auto;padding:100px 88px 18px 14px;
     background:linear-gradient(#0d1116ee, #0d1116aa 60%, transparent);
   }
   .peil-zurueck-btn{
@@ -244,11 +256,34 @@
   }
   .hinweis.warn{border-color:var(--warn);color:var(--warn)}
   .koord{font-variant-numeric:tabular-nums;font-size:15px;color:var(--dim);text-align:center;margin-top:8px}
+  .peil-nr-fix{
+    position:fixed;left:14px;top:calc(64px + env(safe-area-inset-top));z-index:1650;pointer-events:none;
+    font-size:15px;font-weight:600;color:#e6ebf0;
+    padding:4px 10px;border-radius:8px;background:#0d1116e6;border:1px solid #2a3340;
+  }
+  .peil-nr-fix:empty{display:none}
+  .peil-nr-fix small{font-size:13px;font-weight:500;color:#c7d0d9;margin-left:6px}
   .kompass-mini{
     position:fixed;right:14px;top:calc(10px + env(safe-area-inset-top));z-index:1700;
-    width:64px;height:64px;background:#0d1116cc;border:1px solid var(--line);
-    border-radius:10px;padding:4px;pointer-events:none;
+    width:96px;height:96px;pointer-events:none;overflow:visible;
+    transform:perspective(500px) rotateX(58deg);
+    transform-style:preserve-3d;
+    filter:drop-shadow(0 20px 16px rgba(0,0,0,.55));
   }
+  .peil-text{
+    position:fixed;right:14px;top:calc(10px + env(safe-area-inset-top) + 92px);z-index:1700;
+    text-align:center;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;
+    background:#0d1116cc;border:1px solid var(--line);border-radius:8px;padding:3px 0;
+    width:96px;pointer-events:none;
+  }
+  .peil-text b{display:block;color:var(--text);font-size:15px;font-weight:700}
+  .abstand-dauer{
+    position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:1700;
+    transform:translateX(-50%);text-align:center;pointer-events:none;
+    text-shadow:0 1px 3px #000, 0 1px 8px #000;
+  }
+  .abstand-dauer .m{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;color:#f4f7fa}
+  .abstand-dauer .u{font-size:11px;color:#c7d0d9}
   .eigene-pos{
     width:16px;height:16px;border-radius:50%;background:#3fa9ff;border:3px solid #fff;
     box-shadow:0 0 0 2px #3fa9ff88;
@@ -357,14 +392,25 @@
 </div>
 
 <header>
-  <h1>Löschbärt</h1>
+  <div>
+    <h1>Löschbärt</h1>
+    <div id="angemeldet-als" class="angemeldet-als"></div>
+    <div id="kachel-status" style="font-size:11px;color:var(--dim);margin-top:2px"></div>
+  </div>
   <div id="gps" class="fix-bad"><b>kein GPS</b><span id="gpsdetail">warte auf Position</span></div>
   <button id="theme-umschalten" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten">🌙</button>
 </header>
 
 <main>
   <!-- Detailansicht: Punktdaten anzeigen, dann Ja/Nein zur Navigation -->
-  <div class="detail-overlay" id="detailOverlay">
+<div class="mitteilung" id="mitteilung" role="dialog" aria-modal="true" aria-labelledby="mitteilung-titel">
+  <div class="mitteilung-box">
+    <h3 id="mitteilung-titel">Hinweis</h3>
+    <p id="mitteilung-text"></p>
+    <button class="btn primary" id="mitteilung-ok">OK</button>
+  </div>
+</div>
+    <div class="detail-overlay" id="detailOverlay">
     <div class="detail-karte">
       <div id="detailMap"></div>
       <div class="ziel" id="detailName">–</div>
@@ -402,22 +448,54 @@
   <!-- Peilansicht (Navigation): Karte vollflächig, Pfeil dauerhaft sichtbar, Rest nur bei Berührung -->
   <section id="peil">
     <div id="peilMap"></div>
+    <div class="peil-nr-fix" id="peilNrFix"></div>
     <svg class="kompass-mini" id="kompassMini" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="94" fill="#161d25" stroke="#2b3743" stroke-width="2"/>
+      <defs>
+        <radialGradient id="kompassGlas" cx="38%" cy="30%" r="75%">
+          <stop offset="0%" stop-color="#3a4757"/>
+          <stop offset="55%" stop-color="#1c2530"/>
+          <stop offset="100%" stop-color="#0c1116"/>
+        </radialGradient>
+      </defs>
+      <circle cx="100" cy="100" r="96" fill="url(#kompassGlas)" stroke="#4a5a6b" stroke-width="2"/>
       <circle cx="100" cy="100" r="70" fill="none" stroke="#2b3743" stroke-width="1"/>
       <g id="ring">
-        <text x="100" y="30" text-anchor="middle" fill="#93a3b3" font-size="26" font-family="system-ui">N</text>
+        <g stroke="#4a5a6b" stroke-width="1.5">
+          <line x1="100" y1="8" x2="100" y2="18"/>
+          <line x1="100" y1="182" x2="100" y2="192"/>
+          <line x1="8" y1="100" x2="18" y2="100"/>
+          <line x1="182" y1="100" x2="192" y2="100"/>
+        </g>
+        <g stroke="#33404d" stroke-width="1">
+          <line x1="100" y1="8" x2="100" y2="14" transform="rotate(30 100 100)"/>
+          <line x1="100" y1="8" x2="100" y2="14" transform="rotate(60 100 100)"/>
+          <line x1="100" y1="8" x2="100" y2="14" transform="rotate(120 100 100)"/>
+          <line x1="100" y1="8" x2="100" y2="14" transform="rotate(150 100 100)"/>
+          <line x1="100" y1="8" x2="100" y2="14" transform="rotate(210 100 100)"/>
+          <line x1="100" y1="8" x2="100" y2="14" transform="rotate(240 100 100)"/>
+          <line x1="100" y1="8" x2="100" y2="14" transform="rotate(300 100 100)"/>
+          <line x1="100" y1="8" x2="100" y2="14" transform="rotate(330 100 100)"/>
+        </g>
+        <text x="100" y="32" text-anchor="middle" fill="#e6ebf0" font-size="24" font-weight="700" font-family="system-ui">N</text>
+        <text x="168" y="108" text-anchor="middle" fill="#93a3b3" font-size="18" font-family="system-ui">O</text>
+        <text x="100" y="180" text-anchor="middle" fill="#93a3b3" font-size="18" font-family="system-ui">S</text>
+        <text x="32" y="108" text-anchor="middle" fill="#93a3b3" font-size="18" font-family="system-ui">W</text>
       </g>
       <g id="pfeil">
-        <path d="M100 26 L128 122 L100 104 L72 122 Z" fill="#e23c22"/>
+        <path d="M100 20 L130 124 L100 104 L70 124 Z" fill="#ff4a2e" stroke="#7a1a0c" stroke-width="1.5"/>
       </g>
-      <circle cx="100" cy="100" r="5" fill="#0d1116" stroke="#2b3743"/>
+      <circle cx="100" cy="100" r="6" fill="#0d1116" stroke="#4a5a6b" stroke-width="1.5"/>
+      <ellipse cx="72" cy="60" rx="46" ry="22" fill="#ffffff" opacity="0.08"/>
     </svg>
+    <div class="peil-text" id="peilText">–</div>
+    <div class="abstand-dauer" id="abstandDauer">
+      <div class="m" id="abstandDauerM">–</div>
+      <div class="u" id="abstandDauerU">Meter Luftlinie</div>
+    </div>
     <button class="btn ghost peil-zurueck-btn" id="zurueck">Zurück</button>
     <div class="peil-hinweis-touch" id="peilTouchHinweis">Bildschirm berühren für Details · Verschieben mit zwei Fingern</div>
     <div class="peil-overlay" id="peilOverlay">
       <div class="peil-oben">
-        <div class="ziel" id="zielName">–</div>
         <div class="ziel-meta" id="zielMeta"></div>
       </div>
       <div class="peil-unten">
@@ -436,7 +514,7 @@
       <div class="karte-leiste-inner" id="karte-leiste-inner">
         <select id="karte-ortschaft-filter"><option value="">Alle Ortschaften</option></select>
         <select id="karte-typ-filter"><option value="">Alle Arten</option></select>
-        <button type="button" id="karte-defi-btn">💗 Defi</button>
+        <button type="button" class="defi-schnell" id="karte-defi-btn">💗 Defi</button>
         <button type="button" class="karte-filter-fertig" id="karte-filter-fertig">Fertig</button>
       </div>
       <button id="karte-hinzufuegen">+ Punkt auf Karte setzen</button>
@@ -448,28 +526,15 @@
   <!-- Liste -->
   <section id="v-liste" class="view on">
     <div class="liste-kopf-fix">
-      <button id="defi-schnell" class="defi-schnell" type="button">
-        <span class="defi-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20c-4.3-3.1-8-6.2-8-10.3A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.7c0 4.1-3.7 7.2-8 10.3z"/>
-            <path d="M13.2 8.6l-2.7 4.2h3l-2.7 4.1"/>
-          </svg>
-        </span>
-        <span>
-          <strong>Nächsten Defibrillator finden</strong>
-          <small>Standort verwenden und direkt anzeigen</small>
-        </span>
-      </button>
       <input id="suche" type="search" placeholder="Nummer, Straße oder Lage suchen" autocomplete="off">
-      <div class="row" style="margin-top:8px">
-        <div>
-          <label for="f-ortschaft-filter" style="margin:0 0 5px">Ortschaft</label>
-          <select id="f-ortschaft-filter"><option value="">Alle Ortschaften</option></select>
-        </div>
-        <div>
-          <label for="f-typ-filter" style="margin:0 0 5px">Art</label>
-          <select id="f-typ-filter"><option value="">Alle Arten</option></select>
-        </div>
+      <div class="filter-zeile">
+        <select id="f-ortschaft-filter" aria-label="Ortschaft"><option value="">Alle Ortschaften</option></select>
+        <select id="f-typ-filter" aria-label="Art"><option value="">Alle Arten</option></select>
+        <button type="button" class="defi-kreis" id="naechster-defi" aria-label="Nächster Defibrillator" title="Nächster Defibrillator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+            <path d="M12 19c-4.2-3-8-6.2-8-10.2A4.3 4.3 0 0 1 12 6a4.3 4.3 0 0 1 8 2.8c0 4-3.8 7.2-8 10.2z"/><path d="M13 8.5l-2.4 4h2.8l-2.4 4"/>
+          </svg>
+        </button>
       </div>
       <div class="row" style="margin-top:8px">
         <button type="button" class="btn ghost" id="mehrfach-toggle" style="flex:none;width:auto;padding:8px 14px;font-size:13px">Mehrfachauswahl</button>
@@ -859,7 +924,7 @@ function oeffneNaechstenDefibrillator(coords){
   zeigeDetails(naechster.stelle);
 }
 
-const defiSchnellEl = document.getElementById("defi-schnell");
+const defiSchnellEl = document.getElementById("naechster-defi");
 defiSchnellEl.addEventListener("click", () => {
   if(pos){
     oeffneNaechstenDefibrillator(pos);
@@ -869,17 +934,13 @@ defiSchnellEl.addEventListener("click", () => {
     alert("Dieses Gerät kann den aktuellen Standort nicht ermitteln.");
     return;
   }
-  const beschriftung = defiSchnellEl.querySelector("strong");
   defiSchnellEl.disabled = true;
-  beschriftung.textContent = "Standort wird ermittelt …";
   navigator.geolocation.getCurrentPosition(p => {
     pos = p.coords;
     defiSchnellEl.disabled = false;
-    beschriftung.textContent = "Nächsten Defibrillator finden";
     oeffneNaechstenDefibrillator(p.coords);
   }, err => {
     defiSchnellEl.disabled = false;
-    beschriftung.textContent = "Nächsten Defibrillator finden";
     alert(err.code === 1
       ? "Bitte erlaube der App den Zugriff auf deinen Standort, damit der nächste Defibrillator gefunden werden kann."
       : "Der aktuelle Standort konnte nicht ermittelt werden. Bitte versuche es erneut.");
@@ -1176,8 +1237,8 @@ function oeffnePeil(s){
   ziel = s;
   document.getElementById("peil").classList.add("on");
   document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
-  document.getElementById("zielName").textContent = s.nr || "ohne Nummer";
-  document.getElementById("zielMeta").textContent = [s.typ, s.dn, s.menge ? s.menge+" l/min" : "", s.ortschaft, s.ort].filter(Boolean).join(" · ");
+  document.getElementById("peilNrFix").innerHTML = esc(s.nr || "ohne Nummer") + (s.menge ? "<small>" + esc(s.menge) + " l/min</small>" : "");
+  document.getElementById("zielMeta").textContent = [s.typ, s.dn, s.ortschaft, s.ort].filter(Boolean).join(" · ");
   document.getElementById("zielKoord").textContent = s.lat.toFixed(5) + ", " + s.lon.toFixed(5);
   document.getElementById("peilHinweis").textContent = s.bem || "Keine Bemerkung hinterlegt.";
   peilAutoZoom = true;
@@ -1227,14 +1288,27 @@ function stelleLoeschen(s){
   zeichneKarte();
 }
 
+const HIMMELSRICHTUNGEN = ["N","NO","O","SO","S","SW","W","NW"];
+function himmelsrichtung(grad){
+  return HIMMELSRICHTUNGEN[Math.round(grad / 45) % 8];
+}
+
 function aktualisierePeil(){
   if(!ziel || !document.getElementById("peil").classList.contains("on")) return;
   const mEl = document.getElementById("abstandM"), uEl = document.getElementById("abstandU");
-  if(!pos){ mEl.textContent = "–"; uEl.textContent = "keine eigene Position"; return; }
+  const mDauerEl = document.getElementById("abstandDauerM"), uDauerEl = document.getElementById("abstandDauerU");
+  if(!pos){
+    mEl.textContent = "–"; uEl.textContent = "keine eigene Position";
+    mDauerEl.textContent = "–"; uDauerEl.textContent = "keine eigene Position";
+    return;
+  }
   const m = distanz(pos.latitude,pos.longitude,ziel.lat,ziel.lon);
-  mEl.textContent = m < 1000 ? Math.round(m) : (m/1000).toFixed(1);
-  uEl.textContent = m < 1000 ? "Meter Luftlinie" : "Kilometer Luftlinie";
+  const mText = m < 1000 ? String(Math.round(m)) : (m/1000).toFixed(1);
+  const uText = m < 1000 ? "Meter Luftlinie" : "Kilometer Luftlinie";
+  mEl.textContent = mText; uEl.textContent = uText;
+  mDauerEl.textContent = mText; uDauerEl.textContent = uText;
   const b = peilung(pos.latitude,pos.longitude,ziel.lat,ziel.lon);
+  document.getElementById("peilText").innerHTML = "<b>" + Math.round(b) + "°</b>" + himmelsrichtung(b);
   const ref = kompassAktiv ? kompass : (gpsKurs !== null ? gpsKurs : 0);
   const dreh = (b - ref + 360) % 360;
   document.getElementById("pfeil").setAttribute("transform", "rotate(" + dreh.toFixed(1) + " 100 100)");
@@ -1863,6 +1937,7 @@ async function serverAbgleich(manuell){
       localStorage.setItem(SYNC_HASH_KEY, hash);
       localStorage.setItem(SYNC_ZEIT_KEY, new Date().toISOString());
     } catch(e){}
+    standAnzeigen();
     aktualisiereOrtschaftsListen(); zeichneListe(); zeichneKarte(); zeichneDaten();
     if(manuell) alert(eingelesen.length + " Stellen aus dem Internet übernommen.");
   } catch(e){
@@ -1932,6 +2007,7 @@ function appVerlassen(){
 window.addEventListener("popstate", () => {
   if(appWirdVerlassen) return;
   if(artenListeSchliessen()){ wacheErneuern(); return; }
+  if(mitteilungSchliessen()){ wacheErneuern(); return; }
   if(document.getElementById("peil").classList.contains("on")){
     document.getElementById("zurueck").click();
     wacheErneuern();
@@ -2136,6 +2212,76 @@ if(APP_CONFIG.vorladeBbox){
     alert("Leere Datei mitteilung.json erstellt. An Claude schicken, damit die Nachricht verschwindet.");
   });
 })();
+
+/* ---------- Angemeldete E-Mail-Adresse im Kopf anzeigen (offline: zuletzt bekannte) ---------- */
+(function angemeldetAnzeigen(){
+  const KEY = APP_CONFIG.speicherPraefix + ".angemeldet-als";
+  const el = document.getElementById("angemeldet-als");
+  function zeigen(email){
+    if(!el || !email) return;
+    el.textContent = email;
+    el.title = "Angemeldet als " + email;
+  }
+  try { zeigen(localStorage.getItem(KEY)); } catch(e){}
+  document.addEventListener("loeschbaert-zugang-bereit", e => {
+    const email = e.detail && e.detail.session && e.detail.session.user && e.detail.session.user.email;
+    if(!email) return;
+    try { localStorage.setItem(KEY, email); } catch(err){}
+    zeigen(email);
+  });
+})();
+
+
+function standAnzeigen(){
+  const el = document.getElementById("kachel-status");
+  if(!el) return;
+  let zeit = null;
+  try { zeit = localStorage.getItem(SYNC_ZEIT_KEY); } catch(e){}
+  if(!zeit){ el.textContent = ""; return; }
+  const d = new Date(zeit);
+  const datum = d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+  const uhrzeit = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  el.textContent = datum;
+  el.title = "Stand der Daten: " + datum + " " + uhrzeit + " Uhr";
+}
+standAnzeigen();
+
+/* ---------- Mitteilung vom Betreiber (daten/mitteilung.json) ---------- */
+const MITTEILUNG_GELESEN_KEY = APP_CONFIG.speicherPraefix + ".haupt.mitteilung-gelesen";
+let mitteilungId = null;
+function mitteilungSchliessen(){
+  const el = document.getElementById("mitteilung");
+  if(!el.classList.contains("on")) return false;
+  el.classList.remove("on");
+  try { localStorage.setItem(MITTEILUNG_GELESEN_KEY, mitteilungId || ""); } catch(e){}
+  return true;
+}
+document.getElementById("mitteilung-ok").addEventListener("click", mitteilungSchliessen);
+async function mitteilungPruefen(){
+  try {
+    if(document.getElementById("mitteilung").classList.contains("on")) return;
+    const res = await fetch("./daten/mitteilung.json", { cache: "no-store" });
+    if(!res.ok) return;
+    const m = await res.json();
+    const text = typeof m.text === "string" ? m.text.trim() : "";
+    if(!text || !/^\d{4}-\d{2}-\d{2}$/.test(m.von || "") || !/^\d{4}-\d{2}-\d{2}$/.test(m.bis || "")) return;
+    const d = new Date();
+    const heute = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    if(heute < m.von || heute > m.bis) return;
+    const id = String(m.id || (m.von + "|" + text));
+    let gelesen = "";
+    try { gelesen = localStorage.getItem(MITTEILUNG_GELESEN_KEY) || ""; } catch(e){}
+    if(gelesen === id) return;
+    mitteilungId = id;
+    document.getElementById("mitteilung-text").textContent = text;
+    document.getElementById("mitteilung").classList.add("on");
+  } catch(e){}
+}
+// Erst anzeigen, wenn die Zugangspruefung bestanden ist (nicht auf der Sperrseite).
+function mitteilungFreigegeben(){ const z = window.LOESCHBAERT_ZUGANG; return !!(z && z.zugang); }
+document.addEventListener("loeschbaert-zugang-bereit", e => { if(e.detail && navigator.onLine) mitteilungPruefen(); });
+window.addEventListener("online", () => { if(mitteilungFreigegeben()) mitteilungPruefen(); });
+if(mitteilungFreigegeben() && navigator.onLine) mitteilungPruefen();
 
 farbAuswahl(document.getElementById("f-typ-filter"));
 farbAuswahl(document.getElementById("karte-typ-filter"));
